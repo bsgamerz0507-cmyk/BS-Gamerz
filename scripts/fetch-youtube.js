@@ -58,7 +58,7 @@ async function main() {
 
     // 5. Create the final JSON structure
     const finalVideos = videoDataItems.map(item => {
-        const durationSeconds = item.contentDetails ? parseDuration(item.contentDetails.duration) : 0;
+        const durationSeconds = item.contentDetails?.duration ? parseDuration(item.contentDetails.duration) : 0;
         return {
             id: item.id,
             title: item.snippet.title,
@@ -115,11 +115,13 @@ async function main() {
 }
 
 function parseDuration(isoDuration) {
-    const matches = isoDuration.match(/PT(\d+H)?(\d+M)?(\d+S)?/);
-    const hours = (matches[1] || '').replace('H', '') || 0;
-    const minutes = (matches[2] || '').replace('M', '') || 0;
-    const seconds = (matches[3] || '').replace('S', '') || 0;
-    return (parseInt(hours) * 3600) + (parseInt(minutes) * 60) + parseInt(seconds);
+  if (!isoDuration || typeof isoDuration !== 'string') return 0;
+  const matches = isoDuration.match(/PT(\d+H)?(\d+M)?(\d+S)?/);
+  if (!matches) return 0;
+  const hours = (matches[1] || '').replace('H', '') || 0;
+  const minutes = (matches[2] || '').replace('M', '') || 0;
+  const seconds = (matches[3] || '').replace('S', '') || 0;
+  return (parseInt(hours) * 3600) + (parseInt(minutes) * 60) + parseInt(seconds);
 }
 
 // Run the function
